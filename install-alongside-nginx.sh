@@ -1,7 +1,6 @@
 #!/bin/bash
 # Custom PlugNMeet install for Zen Leader VPS that ALREADY has Nginx + Java backend.
 # - Keeps: zenleader-java, zenleader-db, zenleader-redis, Nginx (api.omniadly.com)
-# - Stops: old NestJS meet stack (gateway, meet, livekit, nats)
 # - Installs PlugNMeet under /opt/plugNmeet with API on :8082 (Java keeps :8080)
 # - Uses Nginx (not HAProxy) for meet.zenleader.xyz TLS
 #
@@ -47,25 +46,16 @@ apt-get update -y
 apt-get install -y --no-install-recommends unzip curl wget ca-certificates dnsutils openssl
 
 # ---------------------------------------------------------------------------
-# 1) Stop old NestJS meet stack only (keep Java / Postgres / Redis)
+# 1) Ensure Java stack is up (Postgres remains for Java)
 # ---------------------------------------------------------------------------
-echo "==> Stopping old meet containers (keep java/db/redis)..."
+echo "==> Ensuring Java stack (postgres/redis/java-backend)..."
 if [[ -f /home/dev/zen-leader/docker-compose.yml ]]; then
   cd /home/dev/zen-leader
-  sudo -u dev docker compose stop gateway meet livekit nats 2>/dev/null || true
-  sudo -u dev docker compose rm -f gateway meet livekit nats 2>/dev/null || true
+  sudo -u dev docker compose up -d postgres redis java-backend 2>/dev/null || true
 fi
-# Extra safety if containers still exist
-for c in zenleader-gateway zenleader-meet zenleader-livekit zenleader-nats; do
-  docker rm -f "$c" 2>/dev/null || true
-done
-
-# Ensure Java stack still up
-cd /home/dev/zen-leader
-sudo -u dev docker compose up -d postgres redis java-backend 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
-# 2) MariaDB for PlugNMeet (Postgres remains for Java)
+# 2) MariaDB for PlugNMeet
 # ---------------------------------------------------------------------------
 if ! command -v mariadb >/dev/null 2>&1 && ! command -v mysql >/dev/null 2>&1; then
   echo "==> Installing MariaDB..."
