@@ -68,7 +68,9 @@ services:
       timeout: 1s
       retries: 5
   plugnmeet:
-    image: mynaparrot/plugnmeet-server
+    # Zen Leader production: publish fork builds as <dockerhub>/plugnmeet-server:zenleader
+    # Local-only tag zenleader/plugnmeet-server:zenleader is fine for manual VPS builds.
+    image: ${DOCKER_REGISTRY:-lain4504}/plugnmeet-server:zenleader
     restart: always
     network_mode: "host"
     volumes:
