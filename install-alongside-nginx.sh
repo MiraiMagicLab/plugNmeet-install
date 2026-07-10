@@ -1,6 +1,6 @@
 #!/bin/bash
 # Custom PlugNMeet install for Zen Leader VPS that ALREADY has Nginx + Java backend.
-# - Keeps: zenleader-java, zenleader-db, zenleader-redis, Nginx (api.omniadly.com)
+# - Keeps: zenleader-java, zenleader-db, zenleader-redis, Nginx (api.zenleader.xyz)
 # - Installs PlugNMeet under /opt/plugNmeet with API on :8082 (Java keeps :8080)
 # - Uses Nginx (not HAProxy) for meet.zenleader.xyz TLS
 #
